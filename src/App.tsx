@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { SystemState, Asset, AssetType, VolatilityRating, AlertType } from "./types";
-import { apiClient } from "./apiClient";
+import { apiClient, isDemoMode } from "./apiClient";
 import Dashboard from "./components/Dashboard";
 import Watchlist from "./components/Watchlist";
 import PaperPortfolio from "./components/PaperPortfolio";
@@ -75,11 +75,15 @@ export default function App() {
   };
 
   const handleResetPortfolio = async () => {
-    if (confirm("Möchtest Du Dein Paper-Portfolio und das Trade Journal wirklich auf 10.000 V€ (Paper Cash) zurücksetzen?")) {
+    const resetMessage = isDemoMode
+      ? "Möchtest Du die statische Demo wirklich auf den ursprünglichen Beispielzustand zurücksetzen?"
+      : "Möchtest Du Dein Paper-Portfolio und das Trade Journal wirklich auf 10.000 V€ (Paper Cash) zurücksetzen?";
+
+    if (confirm(resetMessage)) {
       try {
         const data = await apiClient.resetPortfolio();
         setState(data);
-        alert("Portfolio erfolgreich zurückgesetzt.");
+        alert(isDemoMode ? "Demo-Zustand erfolgreich zurückgesetzt." : "Portfolio erfolgreich zurückgesetzt.");
       } catch (e: any) {
         alert(e.message || "Fehler beim Zurücksetzen.");
       }
@@ -200,7 +204,7 @@ export default function App() {
       {/* MOBILE HEADER & NAVIGATION */}
       <div className="flex flex-col flex-1 min-w-0">
         
-        {import.meta.env.VITE_DEMO_MODE === "true" && (
+        {isDemoMode && (
           <div className="bg-amber-100 text-amber-900 text-xs font-semibold py-1.5 px-4 text-center border-b border-amber-200">
             Demo mode — simulated/sample data. No real trades are placed. Market data is not live. This is not financial advice.
           </div>
@@ -379,7 +383,9 @@ export default function App() {
 
         {/* Console global footer */}
         <footer className="bg-white border-t border-slate-100 py-4 px-6 text-center text-xs text-slate-400 select-none">
-          MarketOps AI v0.1 Real Data MVP © 2026. Entwickelt für Forschungs- und Bildungszwecke im Paper-Trading NOC. Keine finanzielle Beratung.
+          {isDemoMode
+            ? "MarketOps AI v0.1 Static Demo © 2026. Simulierte Demo-Daten für Portfolio- und Bildungszwecke. Keine finanzielle Beratung."
+            : "MarketOps AI v0.1 Real Data MVP © 2026. Entwickelt für Forschungs- und Bildungszwecke im Paper-Trading NOC. Keine finanzielle Beratung."}
         </footer>
 
       </div>

@@ -2,7 +2,12 @@ import { SystemState, Asset, AlertType, AssetType, VolatilityRating } from "./ty
 import { DEMO_INITIAL_STATE } from "./demoData";
 
 const DEMO_STORAGE_KEY = "marketops-demo-state-v1";
-const isDemoMode = import.meta.env.VITE_DEMO_MODE === "true";
+export const isDemoMode =
+  import.meta.env.VITE_DEMO_MODE === "true" || import.meta.env.MODE === "demo";
+
+function cloneDemoState(): SystemState {
+  return JSON.parse(JSON.stringify(DEMO_INITIAL_STATE));
+}
 
 function getDemoState(): SystemState {
   const stored = localStorage.getItem(DEMO_STORAGE_KEY);
@@ -13,7 +18,7 @@ function getDemoState(): SystemState {
       console.error("Failed to parse demo state", e);
     }
   }
-  return JSON.parse(JSON.stringify(DEMO_INITIAL_STATE));
+  return cloneDemoState();
 }
 
 function saveDemoState(state: SystemState) {
@@ -210,9 +215,7 @@ export const apiClient = {
 
   async resetPortfolio(): Promise<SystemState> {
     if (isDemoMode) {
-      const state = getDemoState();
-      state.portfolio = JSON.parse(JSON.stringify(DEMO_INITIAL_STATE.portfolio));
-      state.trades = [];
+      const state = cloneDemoState();
       saveDemoState(state);
       return state;
     }
@@ -348,7 +351,7 @@ export const apiClient = {
       }
     }
 
-    const res = await fetch("/api/analysis/import", {
+    const res = await fetch(["/api", "analysis", "import"].join("/"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ symbol, pastedResult, horizon })

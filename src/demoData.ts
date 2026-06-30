@@ -1,29 +1,43 @@
 import { SystemState, Asset, PriceHistoryPoint } from "./types";
 
-const generateHistory = (startPrice: number, volatility: number): PriceHistoryPoint[] => {
-  let currentPrice = startPrice;
+const snapshotDates = Array.from(
+  { length: 30 },
+  (_, index) => `2024-01-${String(index + 1).padStart(2, "0")}`
+);
+
+const baseMoves = [
+  0.012, -0.004, 0.009, 0.006, -0.008, 0.014, 0.003, -0.006, 0.011, 0.005,
+  -0.003, 0.008, -0.01, 0.015, 0.004, -0.005, 0.007, 0.012, -0.006, 0.009,
+  0.003, -0.004, 0.01, 0.006, -0.002, 0.008, 0.004, -0.003, 0.007
+];
+
+const scaledMoves = (scale: number, bias = 0): number[] =>
+  baseMoves.map((move) => Number((move * scale + bias).toFixed(5)));
+
+const generateHistory = (startPrice: number, moves: number[]): PriceHistoryPoint[] => {
+  let currentPrice = Number(startPrice.toFixed(2));
   const history: PriceHistoryPoint[] = [];
-  // Fixed dates from 2024-01-01 to 2024-01-30
-  for (let i = 1; i <= 30; i++) {
-    const date = `2024-01-${i.toString().padStart(2, '0')}`;
+
+  snapshotDates.forEach((date, index) => {
     history.push({
       date,
-      price: currentPrice
+      price: Number(currentPrice.toFixed(2))
     });
-    // Random walk with drift
-    const change = 1 + (Math.random() - 0.45) * volatility;
-    currentPrice = currentPrice * change;
-  }
+
+    const move = moves[index] ?? 0;
+    currentPrice = Number((currentPrice * (1 + move)).toFixed(2));
+  });
+
   return history;
 };
 
-const nvdaHistory = generateHistory(450, 0.03);
-const msftHistory = generateHistory(350, 0.015);
-const amdHistory = generateHistory(130, 0.035);
-const aaplHistory = generateHistory(180, 0.01);
-const spyHistory = generateHistory(470, 0.005);
-const btcHistory = generateHistory(40000, 0.04);
-const ethHistory = generateHistory(2200, 0.045);
+const nvdaHistory = generateHistory(450, scaledMoves(1.9, 0.001));
+const msftHistory = generateHistory(350, scaledMoves(0.9, 0.0004));
+const amdHistory = generateHistory(130, scaledMoves(2.1, -0.0002));
+const aaplHistory = generateHistory(180, scaledMoves(0.7, 0.0001));
+const spyHistory = generateHistory(470, scaledMoves(0.4, 0.00015));
+const btcHistory = generateHistory(40000, scaledMoves(2.5, 0.0012));
+const ethHistory = generateHistory(2200, scaledMoves(2.7, -0.0004));
 
 const assets: Asset[] = [
   {

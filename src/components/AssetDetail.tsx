@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { SystemState, Asset, AiAnalysis, AlertType, formatAssetPrice, getCurrencySign } from "../types";
 import AssetChart from "./AssetChart";
-import { apiClient } from "../apiClient";
+import { apiClient, isDemoMode } from "../apiClient";
 import { Cpu, ArrowLeft, RefreshCw, Check, AlertTriangle, Play, HelpCircle, Calendar, Plus, ShieldAlert, TrendingUp, TrendingDown, Bell, Copy } from "lucide-react";
 
 interface AssetDetailProps {
@@ -422,7 +422,7 @@ export default function AssetDetail({
                     <div className="space-y-2 bg-white p-4 rounded-lg border border-indigo-100">
                       <div className="flex justify-between items-center">
                         <span className="text-xs font-bold text-slate-700 block">Schritt 2: Analyse-Ergebnis (JSON) einfügen</span>
-                        {import.meta.env.VITE_DEMO_MODE === "true" && (
+                        {isDemoMode && (
                           <button
                             onClick={() => {
                               setPastedResult(JSON.stringify({
@@ -446,7 +446,7 @@ export default function AssetDetail({
                           </button>
                         )}
                       </div>
-                      {import.meta.env.VITE_DEMO_MODE === "true" && (
+                      {isDemoMode && (
                         <p className="text-[11px] font-semibold text-amber-600">
                           This demo uses sample AI analysis data. It is not a live model response.
                         </p>
